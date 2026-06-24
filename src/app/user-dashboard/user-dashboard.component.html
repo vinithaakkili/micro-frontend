@@ -1,0 +1,51 @@
+<header class="site-header">
+  <div class="brand">
+    <div class="brand-logo">₹</div>
+    <div>
+      <h2>FinTrust</h2>
+      <p>Financial Organization Rating System</p>
+    </div>
+  </div>
+
+  <button class="logout-btn" (click)="logout()">Logout</button>
+</header>
+
+<main class="page-wrapper">
+
+  <section class="hero-section">
+    <div>
+      <h1>User Dashboard</h1>
+      <p>Browse financial organizations, ratings and trusted customer reviews.</p>
+    </div>
+
+    <div class="role-badge">USER</div>
+  </section>
+
+  <section class="content-card">
+    <div class="section-title">
+      <h2>Browse Organization Ratings</h2>
+      <p>View ratings and customer feedback for registered financial organizations.</p>
+    </div>
+
+    <div class="org-grid">
+      <div class="org-card" *ngFor="let org of organizations">
+
+        <div class="card-header">
+          <h3>{{ org.organizationName }}</h3>
+          <span class="rating-badge">⭐ {{ getRating(org.organizationName) }}</span>
+        </div>
+
+        <p class="review-text">
+          {{ getReview(org.organizationName) }}
+        </p>
+
+        <div class="card-footer">
+          <span>Verified Organization</span>
+          <button>View Details</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+</main>

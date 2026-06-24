@@ -1,0 +1,190 @@
+<nav class="navbar navbar-dark bg-dark mb-4">
+  <div class="container-fluid">
+    <span class="navbar-brand">Financial Review System</span>
+  </div>
+</nav>
+
+<div class="container mt-4">
+
+  <h2 class="mb-4 dashboard-title">Financial Dashboard</h2>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="text-center mt-5">
+    <div class="spinner-border text-primary"></div>
+    <p>Loading dashboard data...</p>
+  </div>
+
+  <div *ngIf="!loading">
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+
+      <div class="col-md-3">
+        <div class="card bg-primary text-white shadow stat-card">
+          <div class="card-body">
+            <h5>Total Organizations</h5>
+            <h3>{{ organizations.length }}</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card bg-success text-white shadow stat-card">
+          <div class="card-body">
+            <h5>Total Ratings</h5>
+            <h3>{{ ratings.length }}</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card bg-warning text-dark shadow stat-card">
+          <div class="card-body">
+            <h5>Total Reviews</h5>
+            <h3>{{ reviews.length }}</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card bg-dark text-white shadow stat-card">
+          <div class="card-body">
+            <h5>Average Rating</h5>
+            <h3>⭐ {{ getAverageRating() }}</h3>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Top Rated -->
+    <div class="alert alert-success shadow-sm" *ngIf="getTopRated()">
+      🏆 Top Rated Organization:
+      <strong>{{ getTopRated().organizationName }}</strong>
+      - ⭐ {{ getTopRated().score }}
+    </div>
+
+    <!-- Tabs -->
+    <div class="mb-4">
+      <button class="btn btn-outline-primary me-2"
+              (click)="selectTab('organizations')">
+        Organizations
+      </button>
+
+      <button class="btn btn-outline-success me-2"
+              (click)="selectTab('ratings')">
+        Ratings
+      </button>
+
+      <button class="btn btn-outline-warning"
+              (click)="selectTab('reviews')">
+        Reviews
+      </button>
+    </div>
+
+    <!-- ORGANIZATIONS VIEW -->
+    <div *ngIf="selectedTab === 'organizations'">
+
+      <div class="card mb-4 shadow">
+        <div class="card-header bg-primary text-white">
+          Organizations + Ratings
+        </div>
+
+        <div class="card-body">
+
+          <input
+            type="text"
+            class="form-control mb-3"
+            placeholder="Search organization..."
+            [(ngModel)]="searchText"
+          />
+
+          <table class="table table-striped">
+            <thead>
+              <tr>
+                <th>Organization</th>
+                <th>Rating</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let org of filteredOrganizations()">
+                <td>{{ org.organizationName }}</td>
+                <td>
+                  <span class="badge bg-secondary" *ngIf="getRating(org.organizationName) === 'N/A'">
+                    N/A
+                  </span>
+
+                  <span class="badge bg-success" *ngIf="getRating(org.organizationName) !== 'N/A'">
+                    ⭐ {{ getRating(org.organizationName) }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RATINGS VIEW -->
+    <div *ngIf="selectedTab === 'ratings'">
+
+      <div class="card shadow">
+        <div class="card-header bg-success text-white">
+          Ratings
+        </div>
+
+        <div class="card-body">
+          <ul class="list-group">
+            <li class="list-group-item rating-item" *ngFor="let r of ratings">
+              <span>{{ r.organizationName }}</span>
+
+              <span
+                class="badge"
+                [ngClass]="{
+                  'bg-success': r.score >= 4,
+                  'bg-warning text-dark': r.score >= 2 && r.score < 4,
+                  'bg-danger': r.score < 2
+                }"
+              >
+                ⭐ {{ r.score }}
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- REVIEWS VIEW -->
+    <div *ngIf="selectedTab === 'reviews'">
+
+      <div class="card shadow">
+        <div class="card-header bg-warning">
+          Reviews
+        </div>
+
+        <div class="card-body">
+
+          <div class="card mb-3 shadow-sm review-card" *ngFor="let rev of reviews">
+            <div class="card-body">
+              <h5>{{ rev.organizationName }}</h5>
+              <p>{{ rev.reviewText }}</p>
+              <small class="text-muted">Customer Review</small>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <footer class="text-center mt-5 text-muted">
+    © 2026 Financial Review Dashboard
+  </footer>
+
+</div>

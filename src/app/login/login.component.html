@@ -1,0 +1,56 @@
+<div class="login-page">
+
+  <div class="left-panel">
+    <div class="brand-box">
+      <div class="logo">₹</div>
+      <h1>FinTrust</h1>
+      <h2>Financial Organization Review System</h2>
+      <p>
+        Secure platform for organization ratings, reviews,
+        approvals and financial trust insights.
+      </p>
+    </div>
+  </div>
+
+  <div class="right-panel">
+    <div class="login-card">
+
+      <h2>Welcome Back</h2>
+      <p class="subtitle">Sign in to continue</p>
+
+      <form #loginForm="ngForm" (ngSubmit)="login(loginForm)">
+
+        <div class="input-group">
+          <label>Username</label>
+          <input
+            type="text"
+            placeholder="Enter username"
+            [(ngModel)]="username"
+            name="username"
+            required>
+        </div>
+
+        <div class="input-group">
+          <label>Password</label>
+          <input
+            type="password"
+            placeholder="Enter password"
+            [(ngModel)]="password"
+            name="password"
+            required>
+        </div>
+
+        <button type="submit" class="login-btn">
+          Login
+        </button>
+
+      </form>
+
+      <p class="footer-text">
+        Financial Trust Intelligence • Ratings • Reviews • Compliance
+      </p>
+
+    </div>
+  </div>
+
+</div>

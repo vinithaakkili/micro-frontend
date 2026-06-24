@@ -1,0 +1,76 @@
+<header class="site-header">
+  <div class="brand">
+    <div class="brand-logo">₹</div>
+    <div>
+      <h2>FinTrust</h2>
+      <p>Financial Organization Rating System</p>
+    </div>
+  </div>
+
+  <nav class="nav-links">
+    <span>Dashboard</span>
+    <span>Organizations</span>
+    <span>Ratings</span>
+    <span>Reviews</span>
+  </nav>
+
+  <button class="logout-btn" (click)="logout()">Logout</button>
+</header>
+
+<main class="page-wrapper">
+
+  <section class="hero-section">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p>Monitor organizations, ratings, reviews and financial trust insights.</p>
+    </div>
+
+    <div class="role-badge">ADMIN</div>
+  </section>
+
+  <section class="stats-grid">
+    <div class="stat-card">
+      <p>Total Organizations</p>
+      <h2>{{ organizations.length }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <p>Total Ratings</p>
+      <h2>{{ ratings.length }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <p>Total Reviews</p>
+      <h2>{{ reviews.length }}</h2>
+    </div>
+  </section>
+
+  <section class="content-card">
+    <h2>Complete Organization Report</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Organization</th>
+          <th>Rating</th>
+          <th>Review</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let org of organizations">
+          <td>{{ org.id }}</td>
+          <td>{{ org.organizationName }}</td>
+          <td>
+            <span class="rating-badge">
+              ⭐ {{ getRating(org.organizationName) }}
+            </span>
+          </td>
+          <td>{{ getReview(org.organizationName) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>

@@ -1,0 +1,110 @@
+<header class="site-header">
+
+  <div class="brand">
+    <div class="brand-logo">₹</div>
+
+    <div>
+      <h2>FinTrust</h2>
+      <p>Financial Organization Review System</p>
+    </div>
+  </div>
+
+  <button class="logout-btn" (click)="logout()">
+    Logout
+  </button>
+
+</header>
+
+<main class="page-wrapper">
+
+  <section class="hero-section">
+
+    <div>
+      <h1>Finance Team Dashboard</h1>
+      <p>
+        Validate organization registrations, review scores,
+        and approve financial rating requests.
+      </p>
+    </div>
+
+    <div class="role-badge">
+      FINANCE
+    </div>
+
+  </section>
+
+  <section class="summary-grid">
+
+    <div class="summary-card">
+      <p>Total Organizations</p>
+      <h2>{{ organizations.length }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <p>Pending Approvals</p>
+      <h2>{{ organizations.length }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <p>Reviewed Ratings</p>
+      <h2>{{ ratings.length }}</h2>
+    </div>
+
+  </section>
+
+  <section class="content-card">
+
+    <div class="section-header">
+      <div>
+        <h2>Organization Approval & Rating Panel</h2>
+        <p>Finance team can approve or reject registered organizations.</p>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Organization</th>
+          <th>Current Rating</th>
+          <th>Status</th>
+          <th>Finance Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let org of organizations">
+          <td>
+            <div class="org-name">
+              <span class="bank-icon">🏦</span>
+              {{ org.organizationName }}
+            </div>
+          </td>
+
+          <td>
+            <span class="rating-badge">
+              ⭐ {{ getRating(org.organizationName) }}
+            </span>
+          </td>
+
+          <td>
+            <span class="status-badge">
+              PENDING
+            </span>
+          </td>
+
+          <td>
+            <button class="approve">
+              Approve
+            </button>
+
+            <button class="reject">
+              Reject
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  </section>
+
+</main>

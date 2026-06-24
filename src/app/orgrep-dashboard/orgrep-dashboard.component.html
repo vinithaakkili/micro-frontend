@@ -1,0 +1,89 @@
+<header class="site-header">
+
+  <div class="brand">
+
+    <div class="brand-logo">₹</div>
+
+    <div>
+      <h2>FinTrust</h2>
+      <p>Financial Organization Review System</p>
+    </div>
+
+  </div>
+
+  <button class="logout-btn" (click)="logout()">
+    Logout
+  </button>
+
+</header>
+
+<div class="page-wrapper">
+
+  <!-- Hero Section -->
+  <div class="hero-section">
+
+    <div>
+      <h1>Organization Representative Dashboard</h1>
+      <p>
+        Manage your organization profile and understand
+        rating evaluation criteria.
+      </p>
+    </div>
+
+    <div class="role-badge">
+      ORG REP
+    </div>
+
+  </div>
+
+  <!-- Registered Organizations -->
+  <div class="section-card">
+
+    <div class="section-header">
+      <h2>Registered Organizations</h2>
+      <span>{{ organizations.length }} Organizations</span>
+    </div>
+
+    <div class="org-grid">
+
+      <div class="org-card" *ngFor="let org of organizations">
+
+        <div class="org-icon">🏦</div>
+
+        <h3>{{ org.organizationName }}</h3>
+
+        <p>Organization ID: {{ org.id }}</p>
+
+        <button class="view-btn">
+          View Profile
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Rating Criteria -->
+  <div class="section-card">
+
+    <div class="section-header">
+      <h2>Rating Criteria</h2>
+      <span>{{ criteria.length }} Parameters</span>
+    </div>
+
+    <div class="criteria-grid">
+
+      <div
+        class="criteria-card"
+        *ngFor="let c of criteria">
+
+        ✔ {{ c }}
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
