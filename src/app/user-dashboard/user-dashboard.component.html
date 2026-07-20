@@ -1,13 +1,24 @@
 <header class="site-header">
+
   <div class="brand">
     <div class="brand-logo">₹</div>
+
     <div>
       <h2>FinTrust</h2>
-      <p>Financial Organization Rating System</p>
+      <p>
+        Financial Organization Rating System
+      </p>
     </div>
   </div>
 
-  <button class="logout-btn" (click)="logout()">Logout</button>
+  <button
+    class="logout-btn"
+    type="button"
+    (click)="logout()"
+  >
+    Logout
+  </button>
+
 </header>
 
 <main class="page-wrapper">
@@ -15,37 +26,169 @@
   <section class="hero-section">
     <div>
       <h1>User Dashboard</h1>
-      <p>Browse financial organizations, ratings and trusted customer reviews.</p>
+
+      <p>
+        Browse financial organizations,
+        ratings and trusted customer reviews.
+      </p>
     </div>
 
-    <div class="role-badge">USER</div>
+    <div class="role-badge">
+      USER
+    </div>
   </section>
 
+  <div
+    class="success-message"
+    *ngIf="successMessage"
+  >
+    {{ successMessage }}
+  </div>
+
+  <div
+    class="error-message"
+    *ngIf="errorMessage"
+  >
+    {{ errorMessage }}
+  </div>
+
   <section class="content-card">
-    <div class="section-title">
+
+    <div class="section-heading">
       <h2>Browse Organization Ratings</h2>
-      <p>View ratings and customer feedback for registered financial organizations.</p>
+
+      <p>
+        View approved ratings and customer
+        feedback for verified organizations.
+      </p>
     </div>
 
-    <div class="org-grid">
-      <div class="org-card" *ngFor="let org of organizations">
+    <div
+      class="organization-grid"
+      *ngIf="
+        organizations.length > 0;
+        else noOrganizations
+      "
+    >
 
-        <div class="card-header">
-          <h3>{{ org.organizationName }}</h3>
-          <span class="rating-badge">⭐ {{ getRating(org.organizationName) }}</span>
+      <article
+        class="organization-card"
+        *ngFor="let org of organizations"
+      >
+
+        <div class="card-heading">
+          <h3>
+            {{ org.organizationName }}
+          </h3>
+
+          <span class="rating-badge">
+            ⭐ {{ getRating(org.id) }}
+          </span>
         </div>
 
         <p class="review-text">
-          {{ getReview(org.organizationName) }}
+          {{ getReview(org.id) }}
         </p>
 
         <div class="card-footer">
-          <span>Verified Organization</span>
-          <button>View Details</button>
+          <span>
+            Verified Organization
+          </span>
+
+          <button
+            type="button"
+            class="review-button"
+            (click)="openReviewForm(org)"
+          >
+            Give Review
+          </button>
         </div>
 
-      </div>
+      </article>
+
     </div>
+
+    <ng-template #noOrganizations>
+      <div class="empty-state">
+        No approved organizations available.
+      </div>
+    </ng-template>
+
   </section>
 
+  <section
+  class="content-card review-form-card"
+  *ngIf="showReviewForm"
+>
+  <h2>
+    Review {{ selectedOrganization?.organizationName }}
+  </h2>
+
+  <form
+    #reviewForm="ngForm"
+    class="review-form"
+    novalidate
+  >
+    <div class="form-group">
+      <label for="stars">Stars</label>
+
+      <select
+        id="stars"
+        name="stars"
+        [(ngModel)]="review.stars"
+      >
+        <option [ngValue]="null">
+          Select stars
+        </option>
+
+        <option [ngValue]="1">1 Star</option>
+        <option [ngValue]="2">2 Stars</option>
+        <option [ngValue]="3">3 Stars</option>
+        <option [ngValue]="4">4 Stars</option>
+        <option [ngValue]="5">5 Stars</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="comment">Review</label>
+
+      <textarea
+        id="comment"
+        name="comment"
+        [(ngModel)]="review.comment"
+        rows="5"
+        placeholder="Write your review"
+      ></textarea>
+    </div>
+
+    <div
+      class="error-message"
+      *ngIf="errorMessage"
+    >
+      {{ errorMessage }}
+    </div>
+
+    <div class="form-actions">
+      <button
+        type="button"
+        class="cancel-button"
+        (click)="closeReviewForm(reviewForm)"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="submit-button"
+        (click)="submitReview(reviewForm)"
+      >
+        {{
+          submittingReview
+            ? 'Submitting...'
+            : 'Submit Review'
+        }}
+      </button>
+    </div>
+  </form>
+</section>
 </main>

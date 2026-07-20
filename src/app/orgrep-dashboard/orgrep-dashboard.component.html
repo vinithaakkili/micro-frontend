@@ -1,89 +1,402 @@
-<header class="site-header">
+<div class="dashboard-page">
 
-  <div class="brand">
+  <!-- Navbar -->
 
-    <div class="brand-logo">₹</div>
+  <header class="navbar">
 
-    <div>
-      <h2>FinTrust</h2>
-      <p>Financial Organization Review System</p>
+    <div class="brand-section">
+
+      <div class="logo-box">
+        ₹
+      </div>
+
+      <div>
+        <h1>FinTrust</h1>
+        <p>Financial Organization Review System</p>
+      </div>
+
     </div>
 
-  </div>
+    <button
+      type="button"
+      class="logout-button"
+      (click)="logout()"
+    >
+      Logout
+    </button>
 
-  <button class="logout-btn" (click)="logout()">
-    Logout
-  </button>
+  </header>
 
-</header>
+  <main class="dashboard-container">
 
-<div class="page-wrapper">
+    <!-- Dashboard Banner -->
 
-  <!-- Hero Section -->
-  <div class="hero-section">
+    <section class="dashboard-banner">
 
-    <div>
-      <h1>Organization Representative Dashboard</h1>
-      <p>
-        Manage your organization profile and understand
-        rating evaluation criteria.
-      </p>
-    </div>
+      <div>
+        <h2>
+          Organization Representative Dashboard
+        </h2>
 
-    <div class="role-badge">
-      ORG REP
-    </div>
+        <p>
+          Register and manage your organization profile
+          and view rating criteria.
+        </p>
+      </div>
 
-  </div>
+      <div class="role-badge">
+        ORG REP
+      </div>
 
-  <!-- Registered Organizations -->
-  <div class="section-card">
+    </section>
 
-    <div class="section-header">
-      <h2>Registered Organizations</h2>
-      <span>{{ organizations.length }} Organizations</span>
-    </div>
+    <!-- Registration Section -->
 
-    <div class="org-grid">
+    <section class="content-card registration-card">
 
-      <div class="org-card" *ngFor="let org of organizations">
+      <div class="section-header">
 
-        <div class="org-icon">🏦</div>
+        <div>
+          <h2>Register Your Organization</h2>
 
-        <h3>{{ org.organizationName }}</h3>
+          <p>
+            Submit your organization details for
+            finance-team verification and approval.
+          </p>
+        </div>
 
-        <p>Organization ID: {{ org.id }}</p>
-
-        <button class="view-btn">
-          View Profile
+        <button
+          type="button"
+          class="primary-button"
+          *ngIf="!showForm"
+          (click)="openRegistrationForm()"
+        >
+          Register Organization
         </button>
 
       </div>
 
-    </div>
+      <form
+        *ngIf="showForm"
+        #organizationForm="ngForm"
+        class="registration-form"
+        (ngSubmit)="registerOrganization(organizationForm)"
+      >
 
-  </div>
+        <div class="form-grid">
 
-  <!-- Rating Criteria -->
-  <div class="section-card">
+          <div class="form-group">
 
-    <div class="section-header">
-      <h2>Rating Criteria</h2>
-      <span>{{ criteria.length }} Parameters</span>
-    </div>
+            <label>Organization Name</label>
 
-    <div class="criteria-grid">
+            <input
+              type="text"
+              name="organizationName"
+              [(ngModel)]="
+                organization.organizationName
+              "
+              placeholder="Enter organization name"
+              required
+            />
+
+          </div>
+
+          <div class="form-group">
+
+            <label>Registration Number</label>
+
+            <input
+              type="text"
+              name="registrationNumber"
+              [(ngModel)]="
+                organization.registrationNumber
+              "
+              placeholder="Enter registration number"
+              required
+            />
+
+          </div>
+
+          <div class="form-group">
+
+            <label>Organization Type</label>
+
+            <select
+              name="organizationType"
+              [(ngModel)]="
+                organization.organizationType
+              "
+              required
+            >
+
+              <option value="">
+                Select organization type
+              </option>
+
+              <option value="Public Sector Bank">
+                Public Sector Bank
+              </option>
+
+              <option value="Private Bank">
+                Private Bank
+              </option>
+
+              <option value="Cooperative Bank">
+                Cooperative Bank
+              </option>
+
+              <option value="NBFC">
+                NBFC
+              </option>
+
+              <option value="Insurance Company">
+                Insurance Company
+              </option>
+
+              <option value="FinTech">
+                FinTech
+              </option>
+
+            </select>
+
+          </div>
+
+          <div class="form-group">
+
+            <label>Organization Email</label>
+
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="organization.email"
+              placeholder="Enter organization email"
+              required
+              email
+            />
+
+          </div>
+
+          <div class="form-group">
+
+            <label>Phone Number</label>
+
+            <input
+              type="text"
+              name="phone"
+              [(ngModel)]="organization.phone"
+              placeholder="Enter phone number"
+              required
+            />
+
+          </div>
+
+          <div class="form-group">
+
+            <label>Representative Name</label>
+
+            <input
+              type="text"
+              name="representativeName"
+              [(ngModel)]="
+                organization.representativeName
+              "
+              placeholder="Enter representative name"
+              required
+            />
+
+          </div>
+
+          <div class="form-group">
+
+            <label>Representative Email</label>
+
+            <input
+              type="email"
+              name="representativeEmail"
+              [(ngModel)]="
+                organization.representativeEmail
+              "
+              placeholder="Enter representative email"
+              required
+              email
+            />
+
+          </div>
+
+          <div class="form-group full-width">
+
+            <label>Organization Address</label>
+
+            <textarea
+              name="address"
+              [(ngModel)]="organization.address"
+              placeholder="Enter complete address"
+              rows="4"
+              required
+            ></textarea>
+
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="closeRegistrationForm()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="
+              organizationForm.invalid ||
+              submitting
+            "
+          >
+            {{
+              submitting
+                ? 'Submitting...'
+                : 'Submit for Approval'
+            }}
+          </button>
+
+        </div>
+
+      </form>
 
       <div
-        class="criteria-card"
-        *ngFor="let c of criteria">
+        class="message success-message"
+        *ngIf="successMessage"
+      >
+        {{ successMessage }}
+      </div>
 
-        ✔ {{ c }}
+      <div
+        class="message error-message"
+        *ngIf="errorMessage"
+      >
+        {{ errorMessage }}
+      </div>
+
+    </section>
+
+    <!-- Registered Organizations -->
+
+    <section class="content-card">
+
+      <div class="section-header">
+
+        <div>
+          <h2>Registered Organizations</h2>
+
+          <p>
+            View organizations and their current
+            finance-approval status.
+          </p>
+        </div>
+
+        <span class="organization-count">
+          {{ organizations.length }}
+          Organizations
+        </span>
 
       </div>
 
-    </div>
+      <div
+        class="organization-grid"
+        *ngIf="
+          organizations.length > 0;
+          else noOrganizations
+        "
+      >
 
-  </div>
+        <article
+          class="organization-card"
+          *ngFor="let org of organizations"
+        >
+
+          <div class="bank-icon">
+            🏦
+          </div>
+
+          <h3>
+            {{ org.organizationName }}
+          </h3>
+
+          <p>
+            Organization ID: {{ org.id }}
+          </p>
+
+          <span
+            class="status-badge"
+            [ngClass]="{
+              pending: org.status === 'PENDING',
+              approved: org.status === 'APPROVED',
+              rejected: org.status === 'REJECTED'
+            }"
+          >
+            {{ org.status || 'APPROVED' }}
+          </span>
+
+          <p
+            class="rejection-reason"
+            *ngIf="
+              org.status === 'REJECTED' &&
+              org.rejectionReason
+            "
+          >
+            Reason: {{ org.rejectionReason }}
+          </p>
+
+        </article>
+
+      </div>
+
+      <ng-template #noOrganizations>
+
+        <div class="empty-state">
+          No organizations found.
+        </div>
+
+      </ng-template>
+
+    </section>
+
+    <!-- Rating Criteria -->
+
+    <section class="content-card">
+
+      <div class="section-header">
+
+        <div>
+          <h2>Rating Evaluation Criteria</h2>
+
+          <p>
+            Finance teams evaluate organizations
+            using these criteria.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="criteria-grid">
+
+        <div
+          class="criteria-card"
+          *ngFor="let item of criteria"
+        >
+          <span class="criteria-icon">✓</span>
+          {{ item }}
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
 
 </div>

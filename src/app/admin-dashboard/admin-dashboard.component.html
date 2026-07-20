@@ -1,9 +1,13 @@
 <header class="site-header">
+
   <div class="brand">
     <div class="brand-logo">₹</div>
+
     <div>
       <h2>FinTrust</h2>
-      <p>Financial Organization Rating System</p>
+      <p>
+        Financial Organization Rating System
+      </p>
     </div>
   </div>
 
@@ -14,7 +18,14 @@
     <span>Reviews</span>
   </nav>
 
-  <button class="logout-btn" (click)="logout()">Logout</button>
+  <button
+    class="logout-btn"
+    type="button"
+    (click)="logout()"
+  >
+    Logout
+  </button>
+
 </header>
 
 <main class="page-wrapper">
@@ -22,55 +33,192 @@
   <section class="hero-section">
     <div>
       <h1>Admin Dashboard</h1>
-      <p>Monitor organizations, ratings, reviews and financial trust insights.</p>
+
+      <p>
+        Monitor organizations, ratings,
+        reviews and financial trust insights.
+      </p>
     </div>
 
-    <div class="role-badge">ADMIN</div>
+    <div class="role-badge">
+      ADMIN
+    </div>
   </section>
 
   <section class="stats-grid">
+
     <div class="stat-card">
       <p>Total Organizations</p>
       <h2>{{ organizations.length }}</h2>
     </div>
 
     <div class="stat-card">
-      <p>Total Ratings</p>
+      <p>Approved Ratings</p>
       <h2>{{ ratings.length }}</h2>
     </div>
 
     <div class="stat-card">
-      <p>Total Reviews</p>
+      <p>Approved Reviews</p>
       <h2>{{ reviews.length }}</h2>
     </div>
+
+    <div class="stat-card">
+      <p>Pending Reviews</p>
+      <h2>{{ pendingReviews.length }}</h2>
+    </div>
+
   </section>
 
+  <div
+    class="success-message"
+    *ngIf="successMessage"
+  >
+    {{ successMessage }}
+  </div>
+
+  <div
+    class="error-message"
+    *ngIf="errorMessage"
+  >
+    {{ errorMessage }}
+  </div>
+
+  <!-- Pending reviews -->
+
   <section class="content-card">
+
+    <h2>Pending Customer Reviews</h2>
+
+    <div
+      class="table-wrapper"
+      *ngIf="
+        pendingReviews.length > 0;
+        else noPendingReviews
+      "
+    >
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Organization</th>
+            <th>User ID</th>
+            <th>Stars</th>
+            <th>Comment</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            *ngFor="
+              let review of pendingReviews
+            "
+          >
+            <td>{{ review.id }}</td>
+
+            <td>
+              {{
+                getOrganizationName(
+                  review.organizationId
+                )
+              }}
+            </td>
+
+            <td>{{ review.userId }}</td>
+
+            <td>
+              ⭐ {{ review.stars }}
+            </td>
+
+            <td>
+              {{
+                review.comment ||
+                review.reviewText
+              }}
+            </td>
+
+            <td>
+              <button
+                type="button"
+                class="approve-button"
+                (click)="
+                  approveReview(review.id)
+                "
+              >
+                Approve
+              </button>
+
+              <button
+                type="button"
+                class="reject-button"
+                (click)="
+                  rejectReview(review.id)
+                "
+              >
+                Reject
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+    <ng-template #noPendingReviews>
+      <div class="empty-state">
+        No pending reviews.
+      </div>
+    </ng-template>
+
+  </section>
+
+  <!-- Complete report -->
+
+  <section class="content-card">
+
     <h2>Complete Organization Report</h2>
 
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Organization</th>
-          <th>Rating</th>
-          <th>Review</th>
-        </tr>
-      </thead>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Organization</th>
+            <th>Status</th>
+            <th>Rating</th>
+            <th>Review</th>
+          </tr>
+        </thead>
 
-      <tbody>
-        <tr *ngFor="let org of organizations">
-          <td>{{ org.id }}</td>
-          <td>{{ org.organizationName }}</td>
-          <td>
-            <span class="rating-badge">
-              ⭐ {{ getRating(org.organizationName) }}
-            </span>
-          </td>
-          <td>{{ getReview(org.organizationName) }}</td>
-        </tr>
-      </tbody>
-    </table>
+        <tbody>
+          <tr
+            *ngFor="let org of organizations"
+          >
+            <td>{{ org.id }}</td>
+
+            <td>
+              {{ org.organizationName }}
+            </td>
+
+            <td>
+              {{ org.status || 'APPROVED' }}
+            </td>
+
+            <td>
+              <span class="rating-badge">
+                ⭐ {{ getRating(org.id) }}
+              </span>
+            </td>
+
+            <td>
+              {{ getReview(org.id) }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
   </section>
 
 </main>
