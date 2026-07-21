@@ -12,7 +12,10 @@
 
       <div>
         <h1>FinTrust</h1>
-        <p>Financial Organization Review System</p>
+
+        <p>
+          Financial Organization Review System
+        </p>
       </div>
 
     </div>
@@ -34,14 +37,16 @@
     <section class="dashboard-banner">
 
       <div>
+
         <h2>
           Organization Representative Dashboard
         </h2>
 
         <p>
-          Register and manage your organization profile
-          and view rating criteria.
+          Register and manage your organization
+          profile and view rating criteria.
         </p>
+
       </div>
 
       <div class="role-badge">
@@ -52,17 +57,23 @@
 
     <!-- Registration Section -->
 
-    <section class="content-card registration-card">
+    <section
+      class="content-card registration-card"
+    >
 
       <div class="section-header">
 
         <div>
-          <h2>Register Your Organization</h2>
+
+          <h2>
+            Register Your Organization
+          </h2>
 
           <p>
             Submit your organization details for
             finance-team verification and approval.
           </p>
+
         </div>
 
         <button
@@ -80,56 +91,192 @@
         *ngIf="showForm"
         #organizationForm="ngForm"
         class="registration-form"
-        (ngSubmit)="registerOrganization(organizationForm)"
+        novalidate
+        (ngSubmit)="
+          registerOrganization(organizationForm)
+        "
       >
 
         <div class="form-grid">
 
+          <!-- Organization Name -->
+
           <div class="form-group">
 
-            <label>Organization Name</label>
+            <label for="organizationName">
+              Organization Name
+              <span class="required">*</span>
+            </label>
 
             <input
+              id="organizationName"
               type="text"
               name="organizationName"
+              #organizationName="ngModel"
               [(ngModel)]="
                 organization.organizationName
               "
               placeholder="Enter organization name"
               required
+              minlength="3"
+              maxlength="100"
+              pattern="^(?=.*[A-Za-z])[A-Za-z0-9&.,'()\- ]+$"
+              autocomplete="organization"
+              [class.invalid-input]="
+                organizationName.invalid &&
+                (
+                  organizationName.touched ||
+                  formSubmitted
+                )
+              "
             />
+
+            <div
+              class="validation-message"
+              *ngIf="
+                organizationName.invalid &&
+                (
+                  organizationName.touched ||
+                  formSubmitted
+                )
+              "
+            >
+
+              <span
+                *ngIf="
+                  organizationName.errors?.['required']
+                "
+              >
+                Organization name is required.
+              </span>
+
+              <span
+                *ngIf="
+                  organizationName.errors?.['minlength']
+                "
+              >
+                Organization name must contain at
+                least 3 characters.
+              </span>
+
+              <span
+                *ngIf="
+                  organizationName.errors?.['pattern']
+                "
+              >
+                Enter a valid organization name.
+              </span>
+
+            </div>
 
           </div>
 
+          <!-- Registration Number -->
+
           <div class="form-group">
 
-            <label>Registration Number</label>
+            <label for="registrationNumber">
+              Registration Number
+              <span class="required">*</span>
+            </label>
 
             <input
+              id="registrationNumber"
               type="text"
               name="registrationNumber"
+              #registrationNumber="ngModel"
               [(ngModel)]="
                 organization.registrationNumber
               "
               placeholder="Enter registration number"
               required
+              minlength="4"
+              maxlength="30"
+              pattern="^(?=.*[A-Za-z0-9])[A-Za-z0-9\/\-]+$"
+              autocomplete="off"
+              [class.invalid-input]="
+                registrationNumber.invalid &&
+                (
+                  registrationNumber.touched ||
+                  formSubmitted
+                )
+              "
             />
+
+            <div
+              class="validation-message"
+              *ngIf="
+                registrationNumber.invalid &&
+                (
+                  registrationNumber.touched ||
+                  formSubmitted
+                )
+              "
+            >
+
+              <span
+                *ngIf="
+                  registrationNumber
+                    .errors?.['required']
+                "
+              >
+                Registration number is required.
+              </span>
+
+              <span
+                *ngIf="
+                  registrationNumber
+                    .errors?.['minlength']
+                "
+              >
+                Registration number must contain
+                at least 4 characters.
+              </span>
+
+              <span
+                *ngIf="
+                  registrationNumber
+                    .errors?.['pattern']
+                "
+              >
+                Only letters, numbers, hyphens and
+                forward slashes are allowed.
+              </span>
+
+            </div>
 
           </div>
 
+          <!-- Organization Type -->
+
           <div class="form-group">
 
-            <label>Organization Type</label>
+            <label for="organizationType">
+              Organization Type
+              <span class="required">*</span>
+            </label>
 
             <select
+              id="organizationType"
               name="organizationType"
+              #organizationType="ngModel"
               [(ngModel)]="
                 organization.organizationType
               "
               required
+              [class.invalid-input]="
+                organizationType.invalid &&
+                (
+                  organizationType.touched ||
+                  formSubmitted
+                )
+              "
             >
 
-              <option value="">
+              <option
+                value=""
+                disabled
+              >
                 Select organization type
               </option>
 
@@ -159,84 +306,360 @@
 
             </select>
 
+            <div
+              class="validation-message"
+              *ngIf="
+                organizationType.invalid &&
+                (
+                  organizationType.touched ||
+                  formSubmitted
+                )
+              "
+            >
+              Please select an organization type.
+            </div>
+
           </div>
+
+          <!-- Organization Email -->
 
           <div class="form-group">
 
-            <label>Organization Email</label>
+            <label for="organizationEmail">
+              Organization Email
+              <span class="required">*</span>
+            </label>
 
             <input
+              id="organizationEmail"
               type="email"
               name="email"
+              #organizationEmail="ngModel"
               [(ngModel)]="organization.email"
               placeholder="Enter organization email"
               required
               email
+              maxlength="100"
+              autocomplete="email"
+              [class.invalid-input]="
+                organizationEmail.invalid &&
+                (
+                  organizationEmail.touched ||
+                  formSubmitted
+                )
+              "
             />
+
+            <div
+              class="validation-message"
+              *ngIf="
+                organizationEmail.invalid &&
+                (
+                  organizationEmail.touched ||
+                  formSubmitted
+                )
+              "
+            >
+
+              <span
+                *ngIf="
+                  organizationEmail.errors?.['required']
+                "
+              >
+                Organization email is required.
+              </span>
+
+              <span
+                *ngIf="
+                  organizationEmail.errors?.['email']
+                "
+              >
+                Enter a valid email address.
+              </span>
+
+            </div>
 
           </div>
 
+          <!-- Phone Number -->
+
           <div class="form-group">
 
-            <label>Phone Number</label>
+            <label for="phone">
+              Phone Number
+              <span class="required">*</span>
+            </label>
 
             <input
-              type="text"
+              id="phone"
+              type="tel"
               name="phone"
+              #phone="ngModel"
               [(ngModel)]="organization.phone"
-              placeholder="Enter phone number"
+              placeholder="Enter 10-digit phone number"
               required
+              minlength="10"
+              maxlength="10"
+              pattern="^[6-9][0-9]{9}$"
+              inputmode="numeric"
+              autocomplete="tel"
+              (keydown)="allowOnlyNumbers($event)"
+              [class.invalid-input]="
+                phone.invalid &&
+                (
+                  phone.touched ||
+                  formSubmitted
+                )
+              "
             />
+
+            <div
+              class="validation-message"
+              *ngIf="
+                phone.invalid &&
+                (
+                  phone.touched ||
+                  formSubmitted
+                )
+              "
+            >
+
+              <span
+                *ngIf="phone.errors?.['required']"
+              >
+                Phone number is required.
+              </span>
+
+              <span
+                *ngIf="
+                  phone.errors?.['pattern'] ||
+                  phone.errors?.['minlength']
+                "
+              >
+                Enter a valid 10-digit phone number
+                starting with 6, 7, 8 or 9.
+              </span>
+
+            </div>
 
           </div>
 
+          <!-- Representative Name -->
+
           <div class="form-group">
 
-            <label>Representative Name</label>
+            <label for="representativeName">
+              Representative Name
+              <span class="required">*</span>
+            </label>
 
             <input
+              id="representativeName"
               type="text"
               name="representativeName"
+              #representativeName="ngModel"
               [(ngModel)]="
                 organization.representativeName
               "
               placeholder="Enter representative name"
               required
+              minlength="2"
+              maxlength="60"
+              pattern="^[A-Za-z][A-Za-z.'\- ]+$"
+              autocomplete="name"
+              [class.invalid-input]="
+                representativeName.invalid &&
+                (
+                  representativeName.touched ||
+                  formSubmitted
+                )
+              "
             />
+
+            <div
+              class="validation-message"
+              *ngIf="
+                representativeName.invalid &&
+                (
+                  representativeName.touched ||
+                  formSubmitted
+                )
+              "
+            >
+
+              <span
+                *ngIf="
+                  representativeName
+                    .errors?.['required']
+                "
+              >
+                Representative name is required.
+              </span>
+
+              <span
+                *ngIf="
+                  representativeName
+                    .errors?.['minlength']
+                "
+              >
+                Representative name must contain
+                at least 2 characters.
+              </span>
+
+              <span
+                *ngIf="
+                  representativeName
+                    .errors?.['pattern']
+                "
+              >
+                Name can contain only letters,
+                spaces, dots, apostrophes and hyphens.
+              </span>
+
+            </div>
 
           </div>
 
+          <!-- Representative Email -->
+
           <div class="form-group">
 
-            <label>Representative Email</label>
+            <label for="representativeEmail">
+              Representative Email
+              <span class="required">*</span>
+            </label>
 
             <input
+              id="representativeEmail"
               type="email"
               name="representativeEmail"
+              #representativeEmail="ngModel"
               [(ngModel)]="
                 organization.representativeEmail
               "
               placeholder="Enter representative email"
               required
               email
+              maxlength="100"
+              autocomplete="email"
+              [class.invalid-input]="
+                representativeEmail.invalid &&
+                (
+                  representativeEmail.touched ||
+                  formSubmitted
+                )
+              "
             />
+
+            <div
+              class="validation-message"
+              *ngIf="
+                representativeEmail.invalid &&
+                (
+                  representativeEmail.touched ||
+                  formSubmitted
+                )
+              "
+            >
+
+              <span
+                *ngIf="
+                  representativeEmail
+                    .errors?.['required']
+                "
+              >
+                Representative email is required.
+              </span>
+
+              <span
+                *ngIf="
+                  representativeEmail
+                    .errors?.['email']
+                "
+              >
+                Enter a valid representative email.
+              </span>
+
+            </div>
 
           </div>
 
+          <!-- Organization Address -->
+
           <div class="form-group full-width">
 
-            <label>Organization Address</label>
+            <label for="address">
+              Organization Address
+              <span class="required">*</span>
+            </label>
 
             <textarea
+              id="address"
               name="address"
+              #address="ngModel"
               [(ngModel)]="organization.address"
               placeholder="Enter complete address"
               rows="4"
               required
+              minlength="10"
+              maxlength="300"
+              autocomplete="street-address"
+              [class.invalid-input]="
+                address.invalid &&
+                (
+                  address.touched ||
+                  formSubmitted
+                )
+              "
             ></textarea>
+
+            <div class="field-footer">
+
+              <div
+                class="validation-message"
+                *ngIf="
+                  address.invalid &&
+                  (
+                    address.touched ||
+                    formSubmitted
+                  )
+                "
+              >
+
+                <span
+                  *ngIf="address.errors?.['required']"
+                >
+                  Organization address is required.
+                </span>
+
+                <span
+                  *ngIf="address.errors?.['minlength']"
+                >
+                  Address must contain at least
+                  10 characters.
+                </span>
+
+              </div>
+
+              <span class="character-count">
+                {{ organization.address.length }}/300
+              </span>
+
+            </div>
 
           </div>
 
+        </div>
+
+        <div
+          class="form-error-summary"
+          *ngIf="
+            formSubmitted &&
+            organizationForm.invalid
+          "
+        >
+          Please fill all required fields correctly
+          before submitting.
         </div>
 
         <div class="form-actions">
@@ -244,7 +667,12 @@
           <button
             type="button"
             class="secondary-button"
-            (click)="closeRegistrationForm()"
+            [disabled]="submitting"
+            (click)="
+              closeRegistrationForm(
+                organizationForm
+              )
+            "
           >
             Cancel
           </button>
@@ -252,10 +680,7 @@
           <button
             type="submit"
             class="primary-button"
-            [disabled]="
-              organizationForm.invalid ||
-              submitting
-            "
+            [disabled]="submitting"
           >
             {{
               submitting
@@ -291,12 +716,16 @@
       <div class="section-header">
 
         <div>
-          <h2>Registered Organizations</h2>
+
+          <h2>
+            Registered Organizations
+          </h2>
 
           <p>
             View organizations and their current
             finance-approval status.
           </p>
+
         </div>
 
         <span class="organization-count">
@@ -339,7 +768,7 @@
               rejected: org.status === 'REJECTED'
             }"
           >
-            {{ org.status || 'APPROVED' }}
+            {{ org.status || 'PENDING' }}
           </span>
 
           <p
@@ -373,12 +802,16 @@
       <div class="section-header">
 
         <div>
-          <h2>Rating Evaluation Criteria</h2>
+
+          <h2>
+            Rating Evaluation Criteria
+          </h2>
 
           <p>
             Finance teams evaluate organizations
             using these criteria.
           </p>
+
         </div>
 
       </div>
@@ -389,7 +822,10 @@
           class="criteria-card"
           *ngFor="let item of criteria"
         >
-          <span class="criteria-icon">✓</span>
+          <span class="criteria-icon">
+            ✓
+          </span>
+
           {{ item }}
         </div>
 

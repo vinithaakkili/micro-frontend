@@ -6,9 +6,12 @@ import { HttpClient } from '@angular/common/http';
 })
 export class ApiService {
 
-  private baseUrl = 'http://localhost:8080';
+  private readonly baseUrl =
+    'http://localhost:8080';
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private readonly http: HttpClient
+  ) {}
 
   // ================= ORGANIZATIONS =================
 
@@ -142,12 +145,12 @@ export class ApiService {
     );
   }
 
-addReview(data: any) {
-  return this.http.post<any>(
-    `${this.baseUrl}/reviews`,
-    data
-  );
-}
+  addReview(data: any) {
+    return this.http.post<any>(
+      `${this.baseUrl}/reviews`,
+      data
+    );
+  }
 
   approveReview(id: number) {
     return this.http.put<any>(

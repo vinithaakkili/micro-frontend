@@ -1,14 +1,19 @@
 <header class="site-header">
 
   <div class="brand">
-    <div class="brand-logo">₹</div>
+
+    <div class="brand-logo">
+      ₹
+    </div>
 
     <div>
       <h2>FinTrust</h2>
+
       <p>
         Financial Organization Rating System
       </p>
     </div>
+
   </div>
 
   <nav class="nav-links">
@@ -30,51 +35,98 @@
 
 <main class="page-wrapper">
 
+  <!-- Admin banner -->
+
   <section class="hero-section">
+
     <div>
+
       <h1>Admin Dashboard</h1>
 
       <p>
         Monitor organizations, ratings,
         reviews and financial trust insights.
       </p>
+
     </div>
 
     <div class="role-badge">
       ADMIN
     </div>
+
   </section>
+
+  <!-- Main statistics -->
 
   <section class="stats-grid">
 
     <div class="stat-card">
+
       <p>Total Organizations</p>
-      <h2>{{ organizations.length }}</h2>
+
+      <h2>
+        {{ organizations.length }}
+      </h2>
+
     </div>
 
     <div class="stat-card">
-      <p>Approved Ratings</p>
-      <h2>{{ ratings.length }}</h2>
+
+      <p>Approved Organizations</p>
+
+      <h2>
+        {{ totalApprovedOrganizations }}
+      </h2>
+
     </div>
 
     <div class="stat-card">
-      <p>Approved Reviews</p>
-      <h2>{{ reviews.length }}</h2>
+
+      <p>Total Ratings</p>
+
+      <h2>
+        {{ ratings.length }}
+      </h2>
+
     </div>
 
     <div class="stat-card">
-      <p>Pending Reviews</p>
-      <h2>{{ pendingReviews.length }}</h2>
+
+      <p>Total Reviews</p>
+
+      <h2>
+        {{ reviews.length }}
+      </h2>
+
+    </div>
+
+    <div class="stat-card">
+
+      <p>Average Approved Rating</p>
+
+      <h2>
+        ⭐ {{ averageRating }}
+      </h2>
+
+    </div>
+
+    <div class="stat-card">
+
+      <p>Pending Submissions</p>
+
+      <h2>
+        {{
+          totalPendingOrganizations +
+          totalPendingRatings +
+          totalPendingReviews
+        }}
+      </h2>
+
     </div>
 
   </section>
 
-  <div
-    class="success-message"
-    *ngIf="successMessage"
-  >
-    {{ successMessage }}
-  </div>
+  <!-- Error message -->
 
   <div
     class="error-message"
@@ -83,39 +135,47 @@
     {{ errorMessage }}
   </div>
 
-  <!-- Pending reviews -->
+  
+  <!-- All ratings -->
+
+  <!-- All reviews -->
 
   <section class="content-card">
 
-    <h2>Pending Customer Reviews</h2>
+    <h2>All Customer Reviews</h2>
 
     <div
       class="table-wrapper"
       *ngIf="
-        pendingReviews.length > 0;
-        else noPendingReviews
+        reviews.length > 0;
+        else noReviews
       "
     >
 
       <table>
+
         <thead>
+
           <tr>
             <th>ID</th>
             <th>Organization</th>
             <th>User ID</th>
             <th>Stars</th>
             <th>Comment</th>
-            <th>Decision</th>
+            <th>Status</th>
           </tr>
+
         </thead>
 
         <tbody>
+
           <tr
-            *ngFor="
-              let review of pendingReviews
-            "
+            *ngFor="let review of reviews"
           >
-            <td>{{ review.id }}</td>
+
+            <td>
+              {{ review.id }}
+            </td>
 
             <td>
               {{
@@ -125,99 +185,54 @@
               }}
             </td>
 
-            <td>{{ review.userId }}</td>
+            <td>
+              {{ review.userId || 'N/A' }}
+            </td>
 
             <td>
-              ⭐ {{ review.stars }}
+
+              <span class="rating-badge">
+                ⭐ {{ review.stars }}
+              </span>
+
             </td>
 
             <td>
               {{
                 review.comment ||
-                review.reviewText
+                review.reviewText ||
+                'No comment'
               }}
             </td>
 
             <td>
-              <button
-                type="button"
-                class="approve-button"
-                (click)="
-                  approveReview(review.id)
+
+              <span
+                class="status-badge"
+                [ngClass]="
+                  getStatusClass(review.status)
                 "
               >
-                Approve
-              </button>
-
-              <button
-                type="button"
-                class="reject-button"
-                (click)="
-                  rejectReview(review.id)
-                "
-              >
-                Reject
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-    </div>
-
-    <ng-template #noPendingReviews>
-      <div class="empty-state">
-        No pending reviews.
-      </div>
-    </ng-template>
-
-  </section>
-
-  <!-- Complete report -->
-
-  <section class="content-card">
-
-    <h2>Complete Organization Report</h2>
-
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Organization</th>
-            <th>Status</th>
-            <th>Rating</th>
-            <th>Review</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          <tr
-            *ngFor="let org of organizations"
-          >
-            <td>{{ org.id }}</td>
-
-            <td>
-              {{ org.organizationName }}
-            </td>
-
-            <td>
-              {{ org.status || 'APPROVED' }}
-            </td>
-
-            <td>
-              <span class="rating-badge">
-                ⭐ {{ getRating(org.id) }}
+                {{ review.status || 'PENDING' }}
               </span>
+
             </td>
 
-            <td>
-              {{ getReview(org.id) }}
-            </td>
           </tr>
+
         </tbody>
+
       </table>
+
     </div>
+
+    <ng-template #noReviews>
+
+      <div class="empty-state">
+        No reviews found.
+      </div>
+
+    </ng-template>
 
   </section>
 

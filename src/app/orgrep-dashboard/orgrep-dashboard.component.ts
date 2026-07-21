@@ -1,7 +1,21 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, NgForm } from '@angular/forms';
+import {
+  FormsModule,
+  NgForm
+} from '@angular/forms';
 import { ApiService } from '../api.service';
+
+interface OrganizationRegistration {
+  organizationName: string;
+  registrationNumber: string;
+  organizationType: string;
+  email: string;
+  phone: string;
+  address: string;
+  representativeName: string;
+  representativeEmail: string;
+}
 
 @Component({
   selector: 'app-orgrep-dashboard',
@@ -19,20 +33,13 @@ export class OrgrepDashboardComponent implements OnInit {
 
   showForm = false;
   submitting = false;
+  formSubmitted = false;
 
   successMessage = '';
   errorMessage = '';
 
-  organization = {
-    organizationName: '',
-    registrationNumber: '',
-    organizationType: '',
-    email: '',
-    phone: '',
-    address: '',
-    representativeName: '',
-    representativeEmail: ''
-  };
+  organization: OrganizationRegistration =
+    this.createEmptyOrganization();
 
   criteria: string[] = [
     'Customer Support',
@@ -49,13 +56,32 @@ export class OrgrepDashboardComponent implements OnInit {
     this.loadOrganizations();
   }
 
+  private createEmptyOrganization():
+    OrganizationRegistration {
+    return {
+      organizationName: '',
+      registrationNumber: '',
+      organizationType: '',
+      email: '',
+      phone: '',
+      address: '',
+      representativeName: '',
+      representativeEmail: ''
+    };
+  }
+
   loadOrganizations(): void {
     this.api.getOrganizations().subscribe({
       next: response => {
-        this.organizations = response;
+        this.organizations =
+          Array.isArray(response) ? response : [];
       },
       error: error => {
-        console.error(error);
+        console.error(
+          'Unable to load organizations:',
+          error
+        );
+
         this.errorMessage =
           'Unable to load organizations.';
       }
@@ -64,59 +90,152 @@ export class OrgrepDashboardComponent implements OnInit {
 
   openRegistrationForm(): void {
     this.showForm = true;
+    this.formSubmitted = false;
     this.successMessage = '';
     this.errorMessage = '';
   }
 
-  closeRegistrationForm(): void {
+  closeRegistrationForm(
+    form?: NgForm
+  ): void {
     this.showForm = false;
+    this.formSubmitted = false;
     this.successMessage = '';
     this.errorMessage = '';
+
+    form?.resetForm();
+
+    this.organization =
+      this.createEmptyOrganization();
   }
 
-  registerOrganization(form: NgForm): void {
-    if (form.invalid || this.submitting) {
+  allowOnlyNumbers(
+    event: KeyboardEvent
+  ): void {
+    const allowedKeys = [
+      'Backspace',
+      'Delete',
+      'ArrowLeft',
+      'ArrowRight',
+      'Tab',
+      'Home',
+      'End'
+    ];
+
+    if (allowedKeys.includes(event.key)) {
+      return;
+    }
+
+    if (!/^[0-9]$/.test(event.key)) {
+      event.preventDefault();
+    }
+  }
+
+  registerOrganization(
+    form: NgForm
+  ): void {
+    this.formSubmitted = true;
+    this.successMessage = '';
+    this.errorMessage = '';
+
+    this.trimFormValues();
+
+    /*
+     * Recalculate validity after trimming.
+     */
+    Object.values(form.controls).forEach(
+      control => {
+        control.updateValueAndValidity();
+      }
+    );
+
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+
+      this.errorMessage =
+        'Please correct the highlighted fields.';
+
+      return;
+    }
+
+    if (this.submitting) {
       return;
     }
 
     this.submitting = true;
-    this.successMessage = '';
-    this.errorMessage = '';
+
+    const registrationRequest = {
+      ...this.organization
+    };
 
     this.api
-      .registerOrganization(this.organization)
+      .registerOrganization(
+        registrationRequest
+      )
       .subscribe({
         next: response => {
           this.successMessage =
-            `Organization submitted successfully. ` +
-            `Status: ${response.status}`;
+            'Organization submitted successfully. ' +
+            `Status: ${response?.status || 'PENDING'}`;
 
           this.submitting = false;
           this.showForm = false;
+          this.formSubmitted = false;
 
           form.resetForm();
 
-          this.organization = {
-            organizationName: '',
-            registrationNumber: '',
-            organizationType: '',
-            email: '',
-            phone: '',
-            address: '',
-            representativeName: '',
-            representativeEmail: ''
-          };
+          this.organization =
+            this.createEmptyOrganization();
 
           this.loadOrganizations();
         },
+
         error: error => {
+          console.error(
+            'Organization registration failed:',
+            error
+          );
+
           this.errorMessage =
-            error.error?.message ||
+            error?.error?.message ||
+            error?.error?.error ||
             'Organization registration failed.';
 
           this.submitting = false;
         }
       });
+  }
+
+  private trimFormValues(): void {
+    this.organization = {
+      organizationName:
+        this.organization.organizationName.trim(),
+
+      registrationNumber:
+        this.organization.registrationNumber.trim(),
+
+      organizationType:
+        this.organization.organizationType.trim(),
+
+      email:
+        this.organization.email
+          .trim()
+          .toLowerCase(),
+
+      phone:
+        this.organization.phone.trim(),
+
+      address:
+        this.organization.address.trim(),
+
+      representativeName:
+        this.organization.representativeName.trim(),
+
+      representativeEmail:
+        this.organization.representativeEmail
+          .trim()
+          .toLowerCase()
+    };
   }
 
   logout(): void {

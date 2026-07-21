@@ -16,8 +16,6 @@ export class AdminDashboardComponent
   ratings: any[] = [];
   reviews: any[] = [];
 
-  pendingReviews: any[] = [];
-
   successMessage = '';
   errorMessage = '';
 
@@ -28,67 +26,197 @@ export class AdminDashboardComponent
   }
 
   loadDashboardData(): void {
+    this.errorMessage = '';
+
     this.loadOrganizations();
     this.loadRatings();
     this.loadReviews();
-    this.loadPendingReviews();
   }
 
   loadOrganizations(): void {
     this.api.getOrganizations().subscribe({
       next: response => {
-        this.organizations = response;
+        this.organizations =
+          Array.isArray(response)
+            ? response
+            : [];
       },
+
       error: error => {
-        console.error(error);
+        console.error(
+          'Unable to load organizations:',
+          error
+        );
+
+        this.errorMessage =
+          'Unable to load organizations.';
       }
     });
   }
 
   loadRatings(): void {
-    this.api.getApprovedRatings().subscribe({
+    this.api.getRatings().subscribe({
       next: response => {
-        this.ratings = response;
+        this.ratings =
+          Array.isArray(response)
+            ? response
+            : [];
       },
+
       error: error => {
-        console.error(error);
+        console.error(
+          'Unable to load ratings:',
+          error
+        );
+
+        this.errorMessage =
+          'Unable to load ratings.';
       }
     });
   }
 
   loadReviews(): void {
-    this.api.getApprovedReviews().subscribe({
+    this.api.getReviews().subscribe({
       next: response => {
-        this.reviews = response;
+        this.reviews =
+          Array.isArray(response)
+            ? response
+            : [];
       },
+
       error: error => {
-        console.error(error);
+        console.error(
+          'Unable to load reviews:',
+          error
+        );
+
+        this.errorMessage =
+          'Unable to load reviews.';
       }
     });
   }
 
-  loadPendingReviews(): void {
-    this.api.getPendingReviews().subscribe({
-      next: response => {
-        this.pendingReviews = response;
-      },
-      error: error => {
-        console.error(error);
-      }
-    });
+  get totalApprovedOrganizations(): number {
+    return this.organizations.filter(
+      organization =>
+        organization.status === 'APPROVED'
+    ).length;
+  }
+
+  get totalPendingOrganizations(): number {
+    return this.organizations.filter(
+      organization =>
+        organization.status === 'PENDING'
+    ).length;
+  }
+
+  get totalRejectedOrganizations(): number {
+    return this.organizations.filter(
+      organization =>
+        organization.status === 'REJECTED'
+    ).length;
+  }
+
+  get totalApprovedRatings(): number {
+    return this.ratings.filter(
+      rating =>
+        rating.status === 'APPROVED'
+    ).length;
+  }
+
+  get totalPendingRatings(): number {
+    return this.ratings.filter(
+      rating =>
+        rating.status === 'PENDING'
+    ).length;
+  }
+
+  get totalRejectedRatings(): number {
+    return this.ratings.filter(
+      rating =>
+        rating.status === 'REJECTED'
+    ).length;
+  }
+
+  get totalApprovedReviews(): number {
+    return this.reviews.filter(
+      review =>
+        review.status === 'APPROVED'
+    ).length;
+  }
+
+  get totalPendingReviews(): number {
+    return this.reviews.filter(
+      review =>
+        review.status === 'PENDING'
+    ).length;
+  }
+
+  get totalRejectedReviews(): number {
+    return this.reviews.filter(
+      review =>
+        review.status === 'REJECTED'
+    ).length;
+  }
+
+  get averageRating(): string {
+    const approvedRatings =
+      this.ratings.filter(
+        rating =>
+          rating.status === 'APPROVED' &&
+          this.getRatingValue(rating) > 0
+      );
+
+    if (approvedRatings.length === 0) {
+      return 'N/A';
+    }
+
+    const total = approvedRatings.reduce(
+      (sum, rating) =>
+        sum + this.getRatingValue(rating),
+      0
+    );
+
+    return (
+      total / approvedRatings.length
+    ).toFixed(1);
   }
 
   getRating(
     organizationId: number
-  ): string | number {
+  ): string {
 
-    const rating = this.ratings.find(
-      item =>
-        Number(item.organizationId) ===
-        Number(organizationId)
+    const organizationRatings =
+      this.ratings.filter(
+        item =>
+          Number(item.organizationId) ===
+            Number(organizationId) &&
+          item.status === 'APPROVED'
+      );
+
+    if (organizationRatings.length === 0) {
+      return 'N/A';
+    }
+
+    const validRatings =
+      organizationRatings.filter(
+        rating =>
+          this.getRatingValue(rating) > 0
+      );
+
+    if (validRatings.length === 0) {
+      return 'N/A';
+    }
+
+    const total = validRatings.reduce(
+      (sum, rating) =>
+        sum + this.getRatingValue(rating),
+      0
     );
 
-    return rating ? rating.score : 'N/A';
+    return (
+      total / validRatings.length
+    ).toFixed(1);
   }
 
   getReview(
@@ -98,16 +226,43 @@ export class AdminDashboardComponent
     const review = this.reviews.find(
       item =>
         Number(item.organizationId) ===
-        Number(organizationId)
+          Number(organizationId) &&
+        item.status === 'APPROVED'
     );
 
     if (!review) {
-      return 'No review';
+      return 'No approved review';
     }
 
-    return review.comment ||
+    return (
+      review.comment ||
       review.reviewText ||
-      'No review';
+      'No approved review'
+    );
+  }
+
+  getReviewCount(
+    organizationId: number
+  ): number {
+
+    return this.reviews.filter(
+      item =>
+        Number(item.organizationId) ===
+          Number(organizationId) &&
+        item.status === 'APPROVED'
+    ).length;
+  }
+
+  getRatingCount(
+    organizationId: number
+  ): number {
+
+    return this.ratings.filter(
+      item =>
+        Number(item.organizationId) ===
+          Number(organizationId) &&
+        item.status === 'APPROVED'
+    ).length;
   }
 
   getOrganizationName(
@@ -126,37 +281,31 @@ export class AdminDashboardComponent
       : `Organization ${organizationId}`;
   }
 
-  approveReview(id: number): void {
-    this.api.approveReview(id).subscribe({
-      next: () => {
-        this.successMessage =
-          'Review approved successfully.';
+  getStatusClass(
+    status: string
+  ): string {
 
-        this.loadPendingReviews();
-        this.loadReviews();
-      },
-      error: error => {
-        this.errorMessage =
-          error.error?.message ||
-          'Review approval failed.';
-      }
-    });
+    if (status === 'APPROVED') {
+      return 'approved';
+    }
+
+    if (status === 'REJECTED') {
+      return 'rejected';
+    }
+
+    return 'pending';
   }
 
-  rejectReview(id: number): void {
-    this.api.rejectReview(id).subscribe({
-      next: () => {
-        this.successMessage =
-          'Review rejected successfully.';
+  private getRatingValue(
+    rating: any
+  ): number {
 
-        this.loadPendingReviews();
-      },
-      error: error => {
-        this.errorMessage =
-          error.error?.message ||
-          'Review rejection failed.';
-      }
-    });
+    return Number(
+      rating.score ??
+      rating.stars ??
+      rating.rating ??
+      0
+    );
   }
 
   logout(): void {

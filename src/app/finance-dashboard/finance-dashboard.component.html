@@ -1,11 +1,13 @@
 <div class="dashboard">
 
   <header class="topbar">
+
     <div>
       <h1>Finance Team Dashboard</h1>
+
       <p>
-        Approve organizations and manage
-        official financial ratings.
+        Verify organizations and approve
+        user-submitted ratings and reviews.
       </p>
     </div>
 
@@ -16,6 +18,7 @@
     >
       Logout
     </button>
+
   </header>
 
   <section class="statistics">
@@ -36,8 +39,8 @@
     </div>
 
     <div class="stat-card">
-      <p>Approved Ratings</p>
-      <h2>{{ approvedRatings.length }}</h2>
+      <p>Pending Reviews</p>
+      <h2>{{ pendingReviews.length }}</h2>
     </div>
 
   </section>
@@ -88,9 +91,19 @@
       Rating Approvals
     </button>
 
+    <button
+      type="button"
+      [class.active]="
+        selectedSection === 'reviews'
+      "
+      (click)="selectSection('reviews')"
+    >
+      Review Approvals
+    </button>
+
   </nav>
 
-  <!-- Pending organizations -->
+  <!-- Pending organization registrations -->
 
   <section
     class="content-card"
@@ -100,6 +113,7 @@
   >
 
     <div class="section-heading">
+
       <div>
         <h2>
           Pending Organization Registrations
@@ -110,6 +124,7 @@
           registration requests.
         </p>
       </div>
+
     </div>
 
     <div
@@ -121,6 +136,7 @@
     >
 
       <table>
+
         <thead>
           <tr>
             <th>ID</th>
@@ -134,11 +150,13 @@
         </thead>
 
         <tbody>
+
           <tr
             *ngFor="
               let org of pendingOrganizations
             "
           >
+
             <td>{{ org.id }}</td>
 
             <td>
@@ -164,6 +182,7 @@
             </td>
 
             <td class="action-buttons">
+
               <button
                 class="approve-button"
                 type="button"
@@ -183,17 +202,23 @@
               >
                 Reject
               </button>
+
             </td>
+
           </tr>
+
         </tbody>
+
       </table>
 
     </div>
 
     <ng-template #noPendingOrganizations>
+
       <div class="empty-state">
         No pending organization registrations.
       </div>
+
     </ng-template>
 
   </section>
@@ -202,18 +227,22 @@
 
   <section
     class="content-card"
-    *ngIf="selectedSection === 'approved'"
+    *ngIf="
+      selectedSection === 'approved'
+    "
   >
 
     <div class="section-heading">
+
       <div>
         <h2>Approved Organizations</h2>
 
         <p>
-          Add an official finance rating for
-          approved organizations.
+          View approved organizations and their
+          approved rating and review information.
         </p>
       </div>
+
     </div>
 
     <div
@@ -225,23 +254,26 @@
     >
 
       <table>
+
         <thead>
           <tr>
             <th>ID</th>
             <th>Organization</th>
             <th>Type</th>
             <th>Status</th>
-            <th>Rating</th>
-            <th>Action</th>
+            <th>Average Rating</th>
+            <th>Approved Reviews</th>
           </tr>
         </thead>
 
         <tbody>
+
           <tr
             *ngFor="
               let org of approvedOrganizations
             "
           >
+
             <td>{{ org.id }}</td>
 
             <td>
@@ -259,159 +291,53 @@
             </td>
 
             <td>
-              {{ getRating(org.id) }}
+              ⭐ {{ getApprovedRating(org.id) }}
             </td>
 
             <td>
-              <button
-                class="rating-button"
-                type="button"
-                (click)="openRatingForm(org.id)"
-              >
-                Add Rating
-              </button>
+              {{
+                getApprovedReviewCount(org.id)
+              }}
             </td>
+
           </tr>
+
         </tbody>
+
       </table>
 
     </div>
 
     <ng-template #noApprovedOrganizations>
+
       <div class="empty-state">
         No approved organizations.
       </div>
+
     </ng-template>
 
   </section>
 
-  <!-- Rating form -->
-
-  <section
-    class="content-card rating-form-card"
-    *ngIf="showRatingForm"
-  >
-
-    <div class="section-heading">
-      <div>
-        <h2>Add Official Rating</h2>
-
-        <p>
-          {{
-            rating.organizationId !== null
-              ? getOrganizationName(
-                  rating.organizationId
-                )
-              : ''
-          }}
-        </p>
-      </div>
-    </div>
-
-    <form
-      #ratingForm="ngForm"
-      (ngSubmit)="submitRating(ratingForm)"
-    >
-
-      <div class="form-grid">
-
-        <div class="form-group">
-          <label>Category</label>
-
-          <select
-            name="ratingCategory"
-            [(ngModel)]="
-              rating.ratingCategory
-            "
-            required
-          >
-            <option value="">
-              Select category
-            </option>
-
-            <option
-              *ngFor="
-                let category of ratingCategories
-              "
-              [value]="category"
-            >
-              {{ category }}
-            </option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Score</label>
-
-          <input
-            type="number"
-            name="score"
-            [(ngModel)]="rating.score"
-            min="1"
-            max="5"
-            step="0.1"
-            required
-          />
-        </div>
-
-        <div class="form-group full-width">
-          <label>Remarks</label>
-
-          <textarea
-            name="remarks"
-            [(ngModel)]="rating.remarks"
-            rows="4"
-            required
-          ></textarea>
-        </div>
-
-      </div>
-
-      <div class="form-actions">
-        <button
-          class="cancel-button"
-          type="button"
-          (click)="closeRatingForm(ratingForm)"
-        >
-          Cancel
-        </button>
-
-        <button
-          class="submit-button"
-          type="submit"
-          [disabled]="
-            ratingForm.invalid ||
-            submittingRating
-          "
-        >
-          {{
-            submittingRating
-              ? 'Submitting...'
-              : 'Submit Rating'
-          }}
-        </button>
-      </div>
-
-    </form>
-
-  </section>
-
-  <!-- Pending ratings -->
+  <!-- Pending rating approvals -->
 
   <section
     class="content-card"
-    *ngIf="selectedSection === 'ratings'"
+    *ngIf="
+      selectedSection === 'ratings'
+    "
   >
 
     <div class="section-heading">
+
       <div>
         <h2>Pending Rating Approvals</h2>
 
         <p>
-          Approve or reject newly submitted
-          ratings.
+          Approve or reject ratings submitted
+          by users.
         </p>
       </div>
+
     </div>
 
     <div
@@ -423,10 +349,12 @@
     >
 
       <table>
+
         <thead>
           <tr>
             <th>ID</th>
             <th>Organization</th>
+            <th>User ID</th>
             <th>Category</th>
             <th>Score</th>
             <th>Remarks</th>
@@ -435,11 +363,13 @@
         </thead>
 
         <tbody>
+
           <tr
             *ngFor="
               let item of pendingRatings
             "
           >
+
             <td>{{ item.id }}</td>
 
             <td>
@@ -451,22 +381,42 @@
             </td>
 
             <td>
-              {{ item.ratingCategory }}
+              {{ item.userId }}
             </td>
 
             <td>
-              {{ item.score }}
+              {{
+                item.ratingCategory ||
+                item.category ||
+                'N/A'
+              }}
             </td>
 
             <td>
-              {{ item.remarks }}
+              {{
+                item.score ??
+                item.stars ??
+                item.rating ??
+                'N/A'
+              }}
+            </td>
+
+            <td>
+              {{
+                item.remarks ||
+                item.comment ||
+                'No remarks'
+              }}
             </td>
 
             <td class="action-buttons">
+
               <button
                 class="approve-button"
                 type="button"
-                (click)="approveRating(item.id)"
+                (click)="
+                  approveRating(item.id)
+                "
               >
                 Approve
               </button>
@@ -474,21 +424,150 @@
               <button
                 class="reject-button"
                 type="button"
-                (click)="rejectRating(item.id)"
+                (click)="
+                  rejectRating(item.id)
+                "
               >
                 Reject
               </button>
+
             </td>
+
           </tr>
+
         </tbody>
+
       </table>
 
     </div>
 
     <ng-template #noPendingRatings>
+
       <div class="empty-state">
         No pending ratings.
       </div>
+
+    </ng-template>
+
+  </section>
+
+  <!-- Pending review approvals -->
+
+  <section
+    class="content-card"
+    *ngIf="
+      selectedSection === 'reviews'
+    "
+  >
+
+    <div class="section-heading">
+
+      <div>
+        <h2>Pending Review Approvals</h2>
+
+        <p>
+          Approve or reject reviews submitted
+          by users.
+        </p>
+      </div>
+
+    </div>
+
+    <div
+      class="table-wrapper"
+      *ngIf="
+        pendingReviews.length > 0;
+        else noPendingReviews
+      "
+    >
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Organization</th>
+            <th>User ID</th>
+            <th>Stars</th>
+            <th>Comment</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr
+            *ngFor="
+              let review of pendingReviews
+            "
+          >
+
+            <td>
+              {{ review.id }}
+            </td>
+
+            <td>
+              {{
+                getOrganizationName(
+                  review.organizationId
+                )
+              }}
+            </td>
+
+            <td>
+              {{ review.userId }}
+            </td>
+
+            <td>
+              ⭐ {{ review.stars }}
+            </td>
+
+            <td>
+              {{
+                review.comment ||
+                review.reviewText ||
+                'No comment'
+              }}
+            </td>
+
+            <td class="action-buttons">
+
+              <button
+                class="approve-button"
+                type="button"
+                (click)="
+                  approveReview(review.id)
+                "
+              >
+                Approve
+              </button>
+
+              <button
+                class="reject-button"
+                type="button"
+                (click)="
+                  rejectReview(review.id)
+                "
+              >
+                Reject
+              </button>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <ng-template #noPendingReviews>
+
+      <div class="empty-state">
+        No pending reviews.
+      </div>
+
     </ng-template>
 
   </section>

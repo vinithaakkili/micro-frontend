@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, NgForm } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { ApiService } from '../api.service';
 
 @Component({
@@ -21,29 +21,13 @@ export class FinanceDashboardComponent implements OnInit {
   pendingRatings: any[] = [];
   approvedRatings: any[] = [];
 
-  selectedSection = 'organizations';
+  pendingReviews: any[] = [];
+  approvedReviews: any[] = [];
 
-  showRatingForm = false;
-  submittingRating = false;
+  selectedSection = 'organizations';
 
   successMessage = '';
   errorMessage = '';
-
-  rating = {
-    organizationId: null as number | null,
-    score: null as number | null,
-    ratingCategory: '',
-    remarks: ''
-  };
-
-  ratingCategories: string[] = [
-    'Financial Stability',
-    'Customer Support',
-    'Digital Banking',
-    'Security',
-    'Transparency',
-    'Service Quality'
-  ];
 
   constructor(private api: ApiService) {}
 
@@ -54,8 +38,12 @@ export class FinanceDashboardComponent implements OnInit {
   loadDashboardData(): void {
     this.loadPendingOrganizations();
     this.loadApprovedOrganizations();
+
     this.loadPendingRatings();
     this.loadApprovedRatings();
+
+    this.loadPendingReviews();
+    this.loadApprovedReviews();
   }
 
   selectSection(section: string): void {
@@ -67,10 +55,19 @@ export class FinanceDashboardComponent implements OnInit {
   loadPendingOrganizations(): void {
     this.api.getPendingOrganizations().subscribe({
       next: response => {
-        this.pendingOrganizations = response;
+        this.pendingOrganizations =
+          Array.isArray(response)
+            ? response
+            : [];
       },
       error: error => {
-        console.error(error);
+        console.error(
+          'Unable to load pending organizations:',
+          error
+        );
+
+        this.errorMessage =
+          'Unable to load pending organizations.';
       }
     });
   }
@@ -78,10 +75,19 @@ export class FinanceDashboardComponent implements OnInit {
   loadApprovedOrganizations(): void {
     this.api.getApprovedOrganizations().subscribe({
       next: response => {
-        this.approvedOrganizations = response;
+        this.approvedOrganizations =
+          Array.isArray(response)
+            ? response
+            : [];
       },
       error: error => {
-        console.error(error);
+        console.error(
+          'Unable to load approved organizations:',
+          error
+        );
+
+        this.errorMessage =
+          'Unable to load approved organizations.';
       }
     });
   }
@@ -89,10 +95,19 @@ export class FinanceDashboardComponent implements OnInit {
   loadPendingRatings(): void {
     this.api.getPendingRatings().subscribe({
       next: response => {
-        this.pendingRatings = response;
+        this.pendingRatings =
+          Array.isArray(response)
+            ? response
+            : [];
       },
       error: error => {
-        console.error(error);
+        console.error(
+          'Unable to load pending ratings:',
+          error
+        );
+
+        this.errorMessage =
+          'Unable to load pending ratings.';
       }
     });
   }
@@ -100,10 +115,59 @@ export class FinanceDashboardComponent implements OnInit {
   loadApprovedRatings(): void {
     this.api.getApprovedRatings().subscribe({
       next: response => {
-        this.approvedRatings = response;
+        this.approvedRatings =
+          Array.isArray(response)
+            ? response
+            : [];
       },
       error: error => {
-        console.error(error);
+        console.error(
+          'Unable to load approved ratings:',
+          error
+        );
+
+        this.errorMessage =
+          'Unable to load approved ratings.';
+      }
+    });
+  }
+
+  loadPendingReviews(): void {
+    this.api.getPendingReviews().subscribe({
+      next: response => {
+        this.pendingReviews =
+          Array.isArray(response)
+            ? response
+            : [];
+      },
+      error: error => {
+        console.error(
+          'Unable to load pending reviews:',
+          error
+        );
+
+        this.errorMessage =
+          'Unable to load pending reviews.';
+      }
+    });
+  }
+
+  loadApprovedReviews(): void {
+    this.api.getApprovedReviews().subscribe({
+      next: response => {
+        this.approvedReviews =
+          Array.isArray(response)
+            ? response
+            : [];
+      },
+      error: error => {
+        console.error(
+          'Unable to load approved reviews:',
+          error
+        );
+
+        this.errorMessage =
+          'Unable to load approved reviews.';
       }
     });
   }
@@ -116,6 +180,8 @@ export class FinanceDashboardComponent implements OnInit {
     if (!confirmed) {
       return;
     }
+
+    this.clearMessages();
 
     this.api.approveOrganization(id).subscribe({
       next: response => {
@@ -142,12 +208,14 @@ export class FinanceDashboardComponent implements OnInit {
       return;
     }
 
+    this.clearMessages();
+
     this.api
       .rejectOrganization(id, reason.trim())
       .subscribe({
         next: response => {
           this.successMessage =
-            `${response.organizationName} rejected.`;
+            `${response.organizationName} rejected successfully.`;
 
           this.loadPendingOrganizations();
         },
@@ -159,79 +227,17 @@ export class FinanceDashboardComponent implements OnInit {
       });
   }
 
-  openRatingForm(
-    organizationId: number
-  ): void {
-
-    this.rating = {
-      organizationId,
-      score: null,
-      ratingCategory: '',
-      remarks: ''
-    };
-
-    this.showRatingForm = true;
-    this.successMessage = '';
-    this.errorMessage = '';
-  }
-
-  closeRatingForm(form?: NgForm): void {
-    this.showRatingForm = false;
-    this.submittingRating = false;
-
-    if (form) {
-      form.resetForm();
-    }
-
-    this.rating = {
-      organizationId: null,
-      score: null,
-      ratingCategory: '',
-      remarks: ''
-    };
-  }
-
-  submitRating(form: NgForm): void {
-    if (
-      form.invalid ||
-      this.submittingRating ||
-      this.rating.organizationId === null ||
-      this.rating.score === null
-    ) {
-      return;
-    }
-
-    if (
-      this.rating.score < 1 ||
-      this.rating.score > 5
-    ) {
-      this.errorMessage =
-        'Score must be between 1 and 5.';
-      return;
-    }
-
-    this.submittingRating = true;
-
-    this.api.addRating(this.rating).subscribe({
-      next: response => {
-        this.successMessage =
-          `Rating created successfully. ` +
-          `Status: ${response.status}`;
-
-        this.closeRatingForm(form);
-        this.loadPendingRatings();
-      },
-      error: error => {
-        this.errorMessage =
-          error.error?.message ||
-          'Unable to add rating.';
-
-        this.submittingRating = false;
-      }
-    });
-  }
-
   approveRating(id: number): void {
+    const confirmed = confirm(
+      'Approve this rating?'
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.clearMessages();
+
     this.api.approveRating(id).subscribe({
       next: () => {
         this.successMessage =
@@ -249,6 +255,16 @@ export class FinanceDashboardComponent implements OnInit {
   }
 
   rejectRating(id: number): void {
+    const confirmed = confirm(
+      'Reject this rating?'
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.clearMessages();
+
     this.api.rejectRating(id).subscribe({
       next: () => {
         this.successMessage =
@@ -265,17 +281,58 @@ export class FinanceDashboardComponent implements OnInit {
     });
   }
 
-  getRating(
-    organizationId: number
-  ): string | number {
-
-    const rating = this.approvedRatings.find(
-      item =>
-        Number(item.organizationId) ===
-        Number(organizationId)
+  approveReview(id: number): void {
+    const confirmed = confirm(
+      'Approve this review?'
     );
 
-    return rating ? rating.score : 'Not Set';
+    if (!confirmed) {
+      return;
+    }
+
+    this.clearMessages();
+
+    this.api.approveReview(id).subscribe({
+      next: () => {
+        this.successMessage =
+          'Review approved successfully.';
+
+        this.loadPendingReviews();
+        this.loadApprovedReviews();
+      },
+      error: error => {
+        this.errorMessage =
+          error.error?.message ||
+          'Review approval failed.';
+      }
+    });
+  }
+
+  rejectReview(id: number): void {
+    const confirmed = confirm(
+      'Reject this review?'
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.clearMessages();
+
+    this.api.rejectReview(id).subscribe({
+      next: () => {
+        this.successMessage =
+          'Review rejected successfully.';
+
+        this.loadPendingReviews();
+        this.loadApprovedReviews();
+      },
+      error: error => {
+        this.errorMessage =
+          error.error?.message ||
+          'Review rejection failed.';
+      }
+    });
   }
 
   getOrganizationName(
@@ -292,6 +349,64 @@ export class FinanceDashboardComponent implements OnInit {
     return organization
       ? organization.organizationName
       : `Organization ${organizationId}`;
+  }
+
+  getApprovedRating(
+    organizationId: number
+  ): string {
+
+    const organizationRatings =
+      this.approvedRatings.filter(
+        item =>
+          Number(item.organizationId) ===
+          Number(organizationId)
+      );
+
+    if (organizationRatings.length === 0) {
+      return 'N/A';
+    }
+
+    const validRatings =
+      organizationRatings
+        .map(item =>
+          Number(
+            item.score ??
+            item.stars ??
+            item.rating
+          )
+        )
+        .filter(value =>
+          !Number.isNaN(value)
+        );
+
+    if (validRatings.length === 0) {
+      return 'N/A';
+    }
+
+    const total = validRatings.reduce(
+      (sum, value) => sum + value,
+      0
+    );
+
+    return (
+      total / validRatings.length
+    ).toFixed(1);
+  }
+
+  getApprovedReviewCount(
+    organizationId: number
+  ): number {
+
+    return this.approvedReviews.filter(
+      item =>
+        Number(item.organizationId) ===
+        Number(organizationId)
+    ).length;
+  }
+
+  private clearMessages(): void {
+    this.successMessage = '';
+    this.errorMessage = '';
   }
 
   logout(): void {
